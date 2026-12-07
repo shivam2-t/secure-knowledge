@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.git
+.venv
+venv
+.pytest_cache
+__pycache__
+chroma_db
+*.db
+tests

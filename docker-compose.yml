@@ -1,0 +1,18 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////app/storage/secure_assistant.db
+      DOCUMENTS_PATH: /app/data/documents
+    volumes:
+      - ./data/documents:/app/data/documents:ro
+      - chroma_data:/app/chroma_db
+      - app_storage:/app/storage
+
+volumes:
+  chroma_data:
+  app_storage:

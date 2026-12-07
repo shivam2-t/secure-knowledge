@@ -56,3 +56,26 @@ def secure_search(
         allowed_departments=allowed_departments,
         top_k=top_k
     )
+
+
+# One reply for both "does not exist" and "not allowed", so a
+# restricted document's existence is never revealed.
+NOT_FOUND_MESSAGE = "Not found."
+
+
+def secure_get_section(source: str, section: str, user: User):
+    allowed_departments = get_allowed_departments(user)
+
+    return get_vector_store().get_section(
+        source=source,
+        section=section,
+        allowed_departments=allowed_departments
+    )
+
+
+def secure_list_sources(user: User):
+    allowed_departments = get_allowed_departments(user)
+
+    return get_vector_store().list_sources(
+        allowed_departments=allowed_departments
+    )

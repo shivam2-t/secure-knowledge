@@ -15,7 +15,7 @@ def load_document(file_path: str) -> str:
             for page in reader.pages
         )
 
-    elif extension == ".txt":
+    elif extension in {".txt", ".md"}:
         return path.read_text(encoding="utf-8")
 
     elif extension == ".docx":
