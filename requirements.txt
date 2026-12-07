@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+langgraph
+langchain
+langchain-anthropic
+chromadb
+anthropic
+mcp
+sentence-transformers
+python-dotenv
+pydantic
+pytest
+fastembed
+pypdf
+python-docx
