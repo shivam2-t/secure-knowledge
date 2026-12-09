@@ -25,6 +25,20 @@ class AgentState(TypedDict, total=False):
 
 
 def get_default_llm():
+    """
+    LLM_PROVIDER=openai uses any OpenAI-compatible API (OpenAI, Groq,
+    Gemini, ...) via OPENAI_API_KEY and OPENAI_BASE_URL. The default is
+    Anthropic via ANTHROPIC_API_KEY.
+    """
+    if os.getenv("LLM_PROVIDER", "anthropic").lower() == "openai":
+        from langchain_openai import ChatOpenAI
+
+        return ChatOpenAI(
+            model=os.environ["MODEL_NAME"],
+            base_url=os.getenv("OPENAI_BASE_URL") or None,
+            temperature=0
+        )
+
     from langchain_anthropic import ChatAnthropic
 
     return ChatAnthropic(

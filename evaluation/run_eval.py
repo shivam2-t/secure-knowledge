@@ -10,6 +10,7 @@ Writes evaluation/REPORT.md.
 import json
 import os
 import tempfile
+import time
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
@@ -46,6 +47,28 @@ def ingest():
             )
 
 
+PAUSE_SECONDS = int(os.getenv("EVAL_PAUSE_SECONDS", "15"))
+RETRY_WAIT_SECONDS = 60
+MAX_ATTEMPTS = 3
+
+
+def ask_with_retry(question, user):
+    """Free LLM tiers rate-limit; pause between questions and retry."""
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            result = run_agent(
+                question,
+                lambda query: secure_search(query, user, top_k=TOP_K)
+            )
+            time.sleep(PAUSE_SECONDS)
+            return result
+        except Exception as exc:
+            print(f"LLM call failed ({type(exc).__name__}), retrying...")
+            time.sleep(RETRY_WAIT_SECONDS)
+
+    return None
+
+
 def pct(numerator, denominator):
     return f"{numerator}/{denominator} ({100 * numerator / denominator:.0f}%)" \
         if denominator else "n/a"
@@ -54,7 +77,10 @@ def pct(numerator, denominator):
 def main():
     ingest()
     questions = json.loads(QUESTIONS.read_text(encoding="utf-8"))
-    use_llm = bool(os.getenv("ANTHROPIC_API_KEY"))
+    use_llm = bool(
+        os.getenv("OPENAI_API_KEY") if os.getenv("LLM_PROVIDER") == "openai"
+        else os.getenv("ANTHROPIC_API_KEY")
+    )
 
     top1 = topk = answerable = 0
     leaks = restricted = 0
@@ -86,10 +112,12 @@ def main():
         if not use_llm:
             continue
 
-        result = run_agent(
-            item["question"],
-            lambda query, user=user: secure_search(query, user, top_k=TOP_K)
-        )
+        result = ask_with_retry(item["question"], user)
+
+        if result is None:
+            failures.append(f"LLM error (not scored as correct): {item['question']}")
+            continue
+
         text = result["answer"].lower()
 
         if item["type"] == "answerable":

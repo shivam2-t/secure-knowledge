@@ -52,6 +52,16 @@ embedded with `all-MiniLM-L6-v2`, and reranked with a cross-encoder
 - **Prompt injection.** Prompts tell the model to treat passages as data,
   and an answer without a citation is turned into a refusal.
 
+## Choosing the LLM
+
+The MCP server needs no LLM key: the calling client (Claude, Cursor) writes
+the answers. `POST /ask` and the answer evaluation do need one:
+
+- Anthropic (default): set `ANTHROPIC_API_KEY` and `MODEL_NAME`.
+- Any OpenAI-compatible API (OpenAI, Groq, Gemini): set `LLM_PROVIDER=openai`,
+  `OPENAI_API_KEY`, `MODEL_NAME`, and `OPENAI_BASE_URL` for non-OpenAI
+  providers (for example `https://api.groq.com/openai/v1`).
+
 ## Run with Docker
 
 ```bash

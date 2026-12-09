@@ -4,6 +4,7 @@ langgraph==1.2.25
 langchain==1.5.2
 langchain-core==1.9.2
 langchain-anthropic==1.9.0
+langchain-openai==1.8.8
 anthropic==2.17.0
 chromadb==1.5.9
 fastembed==0.9.1
