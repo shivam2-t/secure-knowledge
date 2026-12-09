@@ -14,19 +14,19 @@ def test_vector_store():
     count = store.add_documents(
         chunks=chunks,
         source="test_document.txt",
-        department="general"
+        department="employee"
     )
 
     assert count == 2
 
     results = store.search_documents(
         query="What is the employee leave policy?",
-        allowed_departments=["general"],
+        allowed_departments=["employee"],
         top_k=2
     )
 
     assert len(results) > 0
-    assert results[0]["metadata"]["department"] == "general"
+    assert results[0]["metadata"]["department"] == "employee"
 
 
 def test_department_filter():

@@ -50,7 +50,7 @@ def test_restricted_and_missing_section_same_reply(monkeypatch):
     missing = server.get_document_section("nope.md", "Nothing")
 
     assert restricted == missing == {"message": "Not found."}
-    assert seen["allowed"] == ["finance", "general"]
+    assert seen["allowed"] == ["finance", "employee"]
 
     with Session() as db:
         rows = db.query(AuditLog).all()

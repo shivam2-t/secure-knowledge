@@ -23,9 +23,9 @@ TEMP_DIR = tempfile.mkdtemp(prefix="ska_eval_")
 os.environ["VECTOR_DB_PATH"] = TEMP_DIR
 
 from app.agent.graph import REFUSAL_MESSAGE, run_agent  # noqa: E402
-from app.ingestion.text_splitter import parse_document  # noqa: E402
 from app.retrieval.secure_retriever import secure_search  # noqa: E402
 from app.retrieval.vector_store import VectorStore  # noqa: E402
+from scripts.ingest import ingest_directory  # noqa: E402
 
 DOCUMENTS = Path("data/documents")
 QUESTIONS = Path("evaluation/questions.json")
@@ -34,17 +34,7 @@ TOP_K = 5
 
 
 def ingest():
-    store = VectorStore()
-
-    for folder in sorted(DOCUMENTS.iterdir()):
-        for file_path in sorted(folder.glob("*.md")):
-            metadata, sections = parse_document(
-                file_path.read_text(encoding="utf-8")
-            )
-            store.add_sections(
-                sections, file_path.name, folder.name,
-                metadata["version"], metadata["date"]
-            )
+    ingest_directory(VectorStore(), DOCUMENTS)
 
 
 PAUSE_SECONDS = int(os.getenv("EVAL_PAUSE_SECONDS", "15"))

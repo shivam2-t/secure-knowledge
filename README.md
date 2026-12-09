@@ -70,8 +70,9 @@ docker compose up --build
 docker compose exec api python -m scripts.create_api_key demo-hr hr
 ```
 
-The container ingests `data/documents` on start. Teams: `general`, `hr`,
-`finance`, `engineering` (every team also sees `general`).
+The container ingests `data/documents` on start. Teams: `hr`, `finance` and
+`employee` (every team also sees `employee` documents; an `employee` key sees
+only those).
 
 ```bash
 curl -X POST http://localhost:8000/ask \

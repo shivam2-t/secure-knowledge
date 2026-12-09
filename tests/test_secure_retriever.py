@@ -11,28 +11,27 @@ from app.retrieval.secure_retriever import (
 def test_hr_department_permissions():
     user = SimpleNamespace(department="hr")
 
-    assert get_allowed_departments(user) == ["hr", "general"]
+    assert get_allowed_departments(user) == ["hr", "employee"]
 
 
 def test_finance_department_permissions():
     user = SimpleNamespace(department="finance")
 
-    assert get_allowed_departments(user) == ["finance", "general"]
+    assert get_allowed_departments(user) == ["finance", "employee"]
 
 
-def test_engineering_department_permissions():
-    user = SimpleNamespace(department="engineering")
+def test_employee_department_permissions():
+    user = SimpleNamespace(department="employee")
 
-    assert get_allowed_departments(user) == [
-        "engineering",
-        "general"
-    ]
+    assert get_allowed_departments(user) == ["employee"]
 
 
-def test_general_department_permissions():
-    user = SimpleNamespace(department="general")
+def test_removed_departments_rejected():
+    for removed in ("general", "engineering"):
+        user = SimpleNamespace(department=removed)
 
-    assert get_allowed_departments(user) == ["general"]
+        with pytest.raises(PermissionError):
+            get_allowed_departments(user)
 
 
 def test_invalid_department_rejected():
@@ -64,7 +63,7 @@ def test_secure_search_uses_department_filter(monkeypatch):
             allowed_departments,
             top_k
         ):
-            assert allowed_departments == ["hr", "general"]
+            assert allowed_departments == ["hr", "employee"]
             assert top_k == 5
 
             return [

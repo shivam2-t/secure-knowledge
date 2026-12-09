@@ -1,13 +1,30 @@
-Version: 2.3
-Date: 2025-03-05
+---
+title: Salary Bands and Compensation
+doc_id: hr-salary-bands
+team: hr
+date: 2026-03-01
+version: 3.1
+status: current
+confidentiality: HR only
+---
 
-# Salary Bands (Confidential)
+# Salary Bands and Compensation
 
-## Level 3 Band
-Salary band for Level 3 engineers is 1,500,000 to 2,000,000 INR per year.
+## Band Structure
+Annual base salary ranges in USD are set by band.
 
-## Level 5 Band
-Salary band for Level 5 senior staff is 2,000,000 to 3,500,000 INR per year.
+| Band | Typical level | Annual base salary |
+|---|---|---|
+| A | Associate | 40,000 to 60,000 |
+| B | Professional | 60,000 to 90,000 |
+| C | Senior | 90,000 to 130,000 |
+| D | Lead or Manager | 130,000 to 180,000 |
 
-## Band Confidentiality
-Salary bands are strictly confidential to HR and must not be shared with other teams.
+## Annual Bonus
+The annual performance bonus target is 10% of base salary for Bands A and B, and 15% of base salary for Bands C and D. Bonuses are paid in the first payroll of May.
+
+## Salary Reviews
+Salary reviews take place every April. The typical raise is between 3% and 6% of base salary. Raises above 8% need approval from the HR Director.
+
+## Confidentiality
+Salary bands are strictly confidential and must not be shared outside the HR team.

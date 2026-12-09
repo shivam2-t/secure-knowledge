@@ -17,10 +17,9 @@ CANDIDATE_MULTIPLIER = 4
 
 
 VALID_DEPARTMENTS = {
-    "general",
+    "employee",
     "hr",
-    "finance",
-    "engineering"
+    "finance"
 }
 
 
@@ -85,7 +84,9 @@ class VectorStore:
         source,
         department,
         version="unknown",
-        date="unknown"
+        date="unknown",
+        doc_id=None,
+        status=None
     ):
         """
         Index document sections with team, date, version and section
@@ -107,7 +108,7 @@ class VectorStore:
                     f"{source}|{section_index}|{chunk_index}"
                 )))
                 texts.append(chunk)
-                metadatas.append({
+                metadata = {
                     "source": source,
                     "department": department,
                     "section": section["title"],
@@ -115,7 +116,15 @@ class VectorStore:
                     "chunk_index": chunk_index,
                     "version": version,
                     "date": date
-                })
+                }
+
+                if doc_id:
+                    metadata["doc_id"] = doc_id
+
+                if status:
+                    metadata["status"] = status
+
+                metadatas.append(metadata)
 
         if not texts:
             return 0
@@ -130,6 +139,10 @@ class VectorStore:
         )
 
         return len(texts)
+
+    def delete_source(self, source):
+        """Remove every indexed chunk of one source file (ingest only)."""
+        self.collection.delete(where={"source": source})
 
     def get_section(self, source, section, allowed_departments):
         """

@@ -34,16 +34,16 @@ def test_restricted_and_missing_sections_look_identical():
     )
 
     visible = store.get_section(
-        "zz_test_hr_policy.md", "Annual Leave", ["hr", "general"]
+        "zz_test_hr_policy.md", "Annual Leave", ["hr", "employee"]
     )
     assert visible["metadata"]["version"] == "2.1"
     assert "twenty four" in visible["content"]
 
     restricted = store.get_section(
-        "zz_test_hr_policy.md", "Annual Leave", ["finance", "general"]
+        "zz_test_hr_policy.md", "Annual Leave", ["finance", "employee"]
     )
     missing = store.get_section(
-        "zz_test_missing.md", "Nothing", ["finance", "general"]
+        "zz_test_missing.md", "Nothing", ["finance", "employee"]
     )
     assert restricted is None
     assert missing is None
@@ -57,9 +57,9 @@ def test_list_sources_hides_restricted_documents():
     )
 
     finance_view = [
-        s["source"] for s in store.list_sources(["finance", "general"])
+        s["source"] for s in store.list_sources(["finance", "employee"])
     ]
-    hr_view = [s["source"] for s in store.list_sources(["hr", "general"])]
+    hr_view = [s["source"] for s in store.list_sources(["hr", "employee"])]
 
     assert "zz_test_hr_policy.md" not in finance_view
     assert "zz_test_hr_policy.md" in hr_view
@@ -73,10 +73,10 @@ def test_search_never_returns_other_team_content():
     )
 
     results = store.search_documents(
-        "annual leave days", ["finance", "general"], top_k=5
+        "annual leave days", ["finance", "employee"], top_k=5
     )
 
     assert all(
-        r["metadata"]["department"] in {"finance", "general"}
+        r["metadata"]["department"] in {"finance", "employee"}
         for r in results
     )

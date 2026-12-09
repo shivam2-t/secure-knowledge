@@ -6,10 +6,9 @@ from app.retrieval.vector_store import VectorStore
 
 
 VALID_DEPARTMENTS = {
-    "general",
+    "employee",
     "hr",
-    "finance",
-    "engineering"
+    "finance"
 }
 
 
@@ -30,10 +29,10 @@ def get_allowed_departments(user: ApiKey) -> list[str]:
     if department not in VALID_DEPARTMENTS:
         raise PermissionError("Invalid employee department")
 
-    if department == "general":
-        return ["general"]
+    if department == "employee":
+        return ["employee"]
 
-    return [department, "general"]
+    return [department, "employee"]
 
 
 def secure_search(
