@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure Knowledge Assistant</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #f3f4f6; color: #111827; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; height: 100vh; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .sub { color: #6b7280; font-size: 13px; margin-bottom: 14px; }
+    .key-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    input, textarea, button { font: inherit; }
+    input[type=password] { flex: 1; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; }
+    #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 0 12px; }
+    .msg { padding: 10px 14px; border-radius: 12px; max-width: 90%; white-space: pre-wrap; line-height: 1.45; }
+    .user { align-self: flex-end; background: #2563eb; color: #fff; }
+    .bot { align-self: flex-start; background: #fff; border: 1px solid #e5e7eb; }
+    .bot.refused { background: #fffbeb; border-color: #fcd34d; }
+    .bot.error { background: #fef2f2; border-color: #fca5a5; }
+    .cites { margin-top: 8px; padding-top: 8px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #4b5563; white-space: normal; }
+    .cites div { margin-top: 2px; }
+    form { display: flex; gap: 8px; }
+    textarea { flex: 1; resize: none; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; }
+    button { padding: 0 18px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; cursor: pointer; }
+    button.secondary { background: #6b7280; }
+    button:disabled { opacity: .5; cursor: default; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Secure Knowledge Assistant</h1>
+    <div class="sub">Answers come only from documents your team may see, with citations.</div>
+
+    <div class="key-row">
+      <input id="key" type="password" placeholder="Paste your API key (starts with ska_)" autocomplete="off">
+      <button id="clear" type="button" class="secondary">Clear key</button>
+    </div>
+
+    <div id="log"></div>
+
+    <form id="form">
+      <textarea id="q" rows="2" placeholder="Ask a question about company documents..." maxlength="2000"></textarea>
+      <button id="send" type="submit">Ask</button>
+    </form>
+  </div>
+
+<script>
+  const log = document.getElementById("log");
+  const form = document.getElementById("form");
+  const qBox = document.getElementById("q");
+  const send = document.getElementById("send");
+  const keyBox = document.getElementById("key");
+
+  // The key lives only in this browser tab (sessionStorage), never in the page or server files.
+  keyBox.value = sessionStorage.getItem("ska_key") || "";
+  keyBox.addEventListener("input", () => sessionStorage.setItem("ska_key", keyBox.value.trim()));
+  document.getElementById("clear").addEventListener("click", () => {
+    keyBox.value = "";
+    sessionStorage.removeItem("ska_key");
+  });
+
+  // Messages are inserted with textContent, never innerHTML, so answers cannot inject HTML.
+  function addMessage(text, cls, citations) {
+    const div = document.createElement("div");
+    div.className = "msg " + cls;
+    div.textContent = text;
+
+ 
+
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+
+  async function ask() {
+    const question = qBox.value.trim();
+    const key = keyBox.value.trim();
+
+    if (question.length < 3) return;
+    if (!key) { addMessage("Paste your API key above first.", "bot error"); return; }
+
+    addMessage(question, "user");
+    qBox.value = "";
+    send.disabled = true;
+    const waiting = addMessage("Thinking...", "bot");
+
+    try {
+      const res = await fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-API-Key": key },
+        body: JSON.stringify({ question })
+      });
+
+      waiting.remove();
+
+      if (res.status === 401) {
+        addMessage("Invalid or missing API key.", "bot error");
+      } else if (!res.ok) {
+        addMessage("Something went wrong. Please try again in a moment.", "bot error");
+      } else {
+        const data = await res.json();
+        addMessage(data.answer, data.outcome === "refused" ? "bot refused" : "bot", data.citations);
+      }
+    } catch (e) {
+      waiting.remove();
+      addMessage("Could not reach the server.", "bot error");
+    } finally {
+      send.disabled = false;
+      qBox.focus();
+    }
+  }
+
+  form.addEventListener("submit", e => { e.preventDefault(); ask(); });
+  qBox.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); }
+  });
+</script>
+</body>
+</html>

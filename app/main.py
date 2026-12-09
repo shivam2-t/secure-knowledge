@@ -1,11 +1,12 @@
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 
 from app.database import create_tables
-from app.auth.routes import router as auth_router
-from app.api.ask import router as search_router, ask_router
+from app.api.ask import ask_router
 
 
 @asynccontextmanager
@@ -23,9 +24,15 @@ app = FastAPI(
 
 
 # Register API routers
-app.include_router(auth_router)
-app.include_router(search_router)
 app.include_router(ask_router)
+
+
+CHAT_PAGE = Path(__file__).parent / "static" / "chat.html"
+
+
+@app.get("/chat", include_in_schema=False)
+def chat_page():
+    return FileResponse(CHAT_PAGE, media_type="text/html")
 
 
 @app.get("/")

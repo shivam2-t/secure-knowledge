@@ -65,7 +65,7 @@ the answers. `POST /ask` and the answer evaluation do need one:
 ## Run with Docker
 
 ```bash
-cp .env.example .env        # fill in ANTHROPIC_API_KEY, JWT_SECRET_KEY, MODEL_NAME
+cp .env.example .env        # fill in the LLM settings (see above)
 docker compose up --build
 docker compose exec api python -m scripts.create_api_key demo-hr hr
 ```
@@ -89,6 +89,12 @@ Response:
   "outcome": "answered"
 }
 ```
+
+## Chat page
+
+Open <http://localhost:8000/chat>, paste an API key, and ask questions.
+Answers show their sources, and refusals are highlighted. The key stays in
+the browser tab only and is sent in the `X-API-Key` header.
 
 ## Run locally
 

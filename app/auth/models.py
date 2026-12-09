@@ -7,18 +7,6 @@ from sqlalchemy.orm import declarative_base
 Base = declarative_base()
 
 
-class User(Base):
-    __tablename__ = "users"
-
-    id = Column(Integer, primary_key=True, index=True)
-    username = Column(String(100), unique=True, nullable=False)
-    email = Column(String(150), unique=True, nullable=False)
-    hashed_password = Column(String(255), nullable=False)
-    department = Column(String(50), nullable=False)
-    role = Column(String(50), default="employee")
-    is_active = Column(Integer, default=1)
-
-
 class ApiKey(Base):
     """
     Only a SHA-256 hash of the key is stored; the raw key is shown once

@@ -1,7 +1,7 @@
 
 from functools import lru_cache
 
-from app.auth.models import User
+from app.auth.models import ApiKey
 from app.retrieval.vector_store import VectorStore
 
 
@@ -19,7 +19,7 @@ def get_vector_store():
     return VectorStore()
 
 
-def get_allowed_departments(user: User) -> list[str]:
+def get_allowed_departments(user: ApiKey) -> list[str]:
     """
     Derive document permissions from the authenticated database user.
     Employees cannot supply or override these permissions.
@@ -38,7 +38,7 @@ def get_allowed_departments(user: User) -> list[str]:
 
 def secure_search(
     query: str,
-    user: User,
+    user: ApiKey,
     top_k: int = 5
 ):
     if not query or not query.strip():
@@ -63,7 +63,7 @@ def secure_search(
 NOT_FOUND_MESSAGE = "Not found."
 
 
-def secure_get_section(source: str, section: str, user: User):
+def secure_get_section(source: str, section: str, user: ApiKey):
     allowed_departments = get_allowed_departments(user)
 
     return get_vector_store().get_section(
@@ -73,7 +73,7 @@ def secure_get_section(source: str, section: str, user: User):
     )
 
 
-def secure_list_sources(user: User):
+def secure_list_sources(user: ApiKey):
     allowed_departments = get_allowed_departments(user)
 
     return get_vector_store().list_sources(
